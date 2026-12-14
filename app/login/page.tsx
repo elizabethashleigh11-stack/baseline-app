@@ -75,6 +75,7 @@ export default function LoginPage() {
       setStatusMessage("Success! Redirecting...");
       setStatusType("success");
 
+      router.refresh();
       if (role === "parent") {
         router.push("/parent-portal");
       } else {
