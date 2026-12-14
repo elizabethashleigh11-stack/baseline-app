@@ -29,7 +29,7 @@ export default function SignUpPage() {
         email,
         password,
         options: {
-          data: { portal_preference: role },
+          data: { role, portal_preference: role },
         },
       });
 

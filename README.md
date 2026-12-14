@@ -32,11 +32,15 @@ Mobile-first baseline app scaffold using **Next.js App Router + Supabase** in a 
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
    ```
 
-4. Run the SQL migrations in Supabase SQL Editor:
+4. Run the SQL migrations in Supabase SQL Editor, in this order:
 
    ```text
    supabase/migrations/0001_init.sql
    supabase/migrations/0002_reflections.sql
+   supabase/migrations/0003_court_portal.sql
+   supabase/migrations/0003_privacy_security_monetization.sql
+   supabase/migrations/0004_user_reflections_rls.sql
+   supabase/migrations/0005_user_role_metadata.sql
    ```
 
    This creates:

@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { getPortalSession } from "@/lib/portal/session";
-import MoodHeatmap from "@/app/app/MoodHeatmap";
-import ReflectionInput from "@/app/app/ReflectionInput";
+import SignOutButton from "@/app/components/SignOutButton";
 
 const caseloadMetrics = [
   { label: "Active families", value: "12" },
@@ -29,14 +28,9 @@ const todaySchedule = [
 
 const followUps = [
   {
-    title: "Escalation flagged",
-    detail: "Review tone shift in the Carter family thread.",
+    title: "Case timeline review",
+    detail: "Review the Carter family communication timeline.",
     when: "Needs review",
-  },
-  {
-    title: "Reflection trend",
-    detail: "Two parents reported elevated stress this week.",
-    when: "Today",
   },
   {
     title: "Intake reminder",
@@ -46,7 +40,7 @@ const followUps = [
 ];
 
 export default async function ProfessionalPortalPage() {
-  const { supabase, user, role } = await getPortalSession();
+  const { user, role } = await getPortalSession();
 
   if (!user || !role) {
     redirect("/login");
@@ -56,50 +50,32 @@ export default async function ProfessionalPortalPage() {
     redirect("/parent-portal");
   }
 
-  const today = new Date();
-  const startDate = new Date(today);
-  startDate.setDate(today.getDate() - 29);
-
-  // This reflection view is intentionally scoped to the signed-in professional.
-  const { data: reflectionsData } = await supabase
-    .from("reflections")
-    .select("entry_date, tags, text")
-    .eq("user_id", user.id)
-    .gte("entry_date", startDate.toISOString().slice(0, 10))
-    .lte("entry_date", today.toISOString().slice(0, 10))
-    .order("entry_date", { ascending: true });
-
-  const reflections = (reflectionsData ?? []).map((reflection) => ({
-    entry_date: reflection.entry_date,
-    text: typeof reflection.text === "string" ? reflection.text : "",
-    tags: Array.isArray(reflection.tags)
-      ? reflection.tags.filter((tag): tag is string => typeof tag === "string")
-      : [],
-  }));
-
   return (
-    <main className="bg-gray-50 min-h-screen px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-5">
-        <header className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
-          <p className="text-slate-gray text-sm">Professional Portal</p>
-          <h1 className="text-navy-blue mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Caseload dashboard
-          </h1>
-          <p className="text-slate-gray mt-3 text-sm sm:text-base">
-            Signed in as <strong>{user.email}</strong>
-          </p>
+    <main className="bg-gray-50 min-h-screen w-full overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl min-w-0 space-y-5">
+        <header className="bg-crisp-white flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
+          <div className="min-w-0">
+            <p className="text-slate-gray text-sm">Professional Portal</p>
+            <h1 className="text-navy-blue mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Family Vitals
+            </h1>
+            <p className="text-slate-gray mt-3 break-words text-sm sm:text-base">
+              Signed in as <strong>{user.email}</strong>
+            </p>
+          </div>
+          <SignOutButton />
         </header>
 
         <section className="space-y-3">
-          <p className="text-slate-gray text-sm">
+          <p className="text-slate-gray max-w-prose break-words text-sm [overflow-wrap:anywhere]">
             Demo caseload metrics are shown below until live professional
             reporting is connected.
           </p>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
             {caseloadMetrics.map((metric) => (
               <article
                 key={metric.label}
-                className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm"
+                className="bg-crisp-white min-w-0 rounded-2xl border border-slate-gray/25 p-5 shadow-sm"
               >
                 <p className="text-slate-gray text-sm">{metric.label}</p>
                 <p className="text-navy-blue mt-2 text-3xl font-semibold">
@@ -110,8 +86,8 @@ export default async function ProfessionalPortalPage() {
           </div>
         </section>
 
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.1fr_0.9fr]">
-          <section className="space-y-5">
+        <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[1.1fr_0.9fr]">
+          <section className="min-w-0 space-y-5">
             <section className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
               <h2 className="text-navy-blue text-lg font-semibold">
                 Demo schedule snapshot
@@ -127,11 +103,11 @@ export default async function ProfessionalPortalPage() {
                     className="rounded-xl border border-slate-gray/20 p-3"
                   >
                     <div className="flex items-start justify-between gap-4">
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-navy-blue text-sm font-semibold">
                           {item.title}
                         </p>
-                        <p className="text-slate-gray mt-1 text-sm">
+                        <p className="text-slate-gray mt-1 break-words text-sm">
                           {item.detail}
                         </p>
                       </div>
@@ -146,45 +122,129 @@ export default async function ProfessionalPortalPage() {
 
             <section className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
               <h2 className="text-navy-blue text-lg font-semibold">
-                Personal provider reflection
+                SLA Compliance Tracker
               </h2>
               <p className="text-slate-gray mt-1 text-sm">
-                Track your own notes, emotional trends, and follow-up context for
-                the day.
+                Demo service standards for active family matters.
               </p>
-              <ReflectionInput />
-              <MoodHeatmap reflections={reflections} />
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <article className="rounded-xl border border-slate-gray/20 p-4">
+                  <p className="text-slate-gray text-sm">
+                    Communication response SLA
+                  </p>
+                  <p className="text-navy-blue mt-2 text-2xl font-semibold">
+                    72 hours
+                  </p>
+                  <p className="text-slate-gray mt-1 text-xs">
+                    Response window · Demo
+                  </p>
+                </article>
+                <article className="rounded-xl border border-slate-gray/20 p-4">
+                  <p className="text-slate-gray text-sm">Shared expense SLA</p>
+                  <p className="text-navy-blue mt-2 text-2xl font-semibold">
+                    30 days
+                  </p>
+                  <p className="text-slate-gray mt-1 text-xs">
+                    Resolution window · Demo
+                  </p>
+                </article>
+              </div>
             </section>
           </section>
 
-          <section className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
-            <h2 className="text-navy-blue text-lg font-semibold">
-              Demo follow-up queue
-            </h2>
-            <p className="text-slate-gray mt-1 text-sm">
-              These items are sample content to shape the professional dashboard
-              layout.
-            </p>
-            <ul className="mt-4 space-y-3">
-              {followUps.map((item) => (
-                <li
-                  key={item.title}
-                  className="rounded-xl border border-slate-gray/20 p-3"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-navy-blue text-sm font-semibold">
-                        {item.title}
-                      </p>
-                      <p className="text-slate-gray mt-1 text-sm">{item.detail}</p>
+          <section className="min-w-0 space-y-5">
+            <article className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
+              <h2 className="text-navy-blue text-lg font-semibold">
+                Active Cases Overview
+              </h2>
+              <p className="text-slate-gray mt-1 text-sm">
+                Demo portfolio status for attorneys, mediators, and judges.
+              </p>
+              <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="text-navy-blue text-3xl font-semibold">12</p>
+                  <p className="text-slate-gray text-sm">Active cases</p>
+                </div>
+                <p className="rounded-full bg-slate-gray/10 px-3 py-1.5 text-xs font-medium text-navy-blue">
+                  18-month incubator · Demo
+                </p>
+              </div>
+            </article>
+
+            <article className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
+              <h2 className="text-navy-blue text-lg font-semibold">
+                Digital Gatekeeping Audit Log
+              </h2>
+              <p className="text-slate-gray mt-1 text-sm">
+                Demo summary of connected school and medical record access.
+              </p>
+              <dl className="mt-4 space-y-3">
+                <div className="flex flex-wrap justify-between gap-2 rounded-xl border border-slate-gray/20 p-3">
+                  <dt className="text-navy-blue text-sm font-medium">
+                    School connector
+                  </dt>
+                  <dd className="text-slate-gray text-sm">
+                    2 authorized · Demo
+                  </dd>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2 rounded-xl border border-slate-gray/20 p-3">
+                  <dt className="text-navy-blue text-sm font-medium">
+                    Medical connector
+                  </dt>
+                  <dd className="text-slate-gray text-sm">
+                    1 authorized · Demo
+                  </dd>
+                </div>
+              </dl>
+            </article>
+
+            <article className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
+              <h2 className="text-navy-blue text-lg font-semibold">
+                One-Click Docket (PDF)
+              </h2>
+              <p className="text-slate-gray mt-1 text-sm">
+                Preview only — live PDF export is not connected yet.
+              </p>
+              <button
+                type="button"
+                disabled
+                className="bg-navy-blue text-crisp-white mt-4 cursor-not-allowed rounded-lg px-4 py-2 text-sm font-medium opacity-60"
+              >
+                Preview docket · Demo
+              </button>
+            </article>
+
+            <section className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
+              <h2 className="text-navy-blue text-lg font-semibold">
+                Demo follow-up queue
+              </h2>
+              <p className="text-slate-gray mt-1 text-sm">
+                These items are sample content to shape the professional
+                dashboard layout.
+              </p>
+              <ul className="mt-4 space-y-3">
+                {followUps.map((item) => (
+                  <li
+                    key={item.title}
+                    className="rounded-xl border border-slate-gray/20 p-3"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-navy-blue text-sm font-semibold">
+                          {item.title}
+                        </p>
+                        <p className="text-slate-gray mt-1 break-words text-sm">
+                          {item.detail}
+                        </p>
+                      </div>
+                      <span className="text-slate-gray shrink-0 text-xs font-medium">
+                        {item.when}
+                      </span>
                     </div>
-                    <span className="text-slate-gray shrink-0 text-xs font-medium">
-                      {item.when}
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </section>
         </div>
       </div>
