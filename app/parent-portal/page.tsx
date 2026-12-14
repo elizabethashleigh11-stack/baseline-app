@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
 import { getPortalSession } from "@/lib/portal/session";
+import MoodHeatmap from "@/app/app/MoodHeatmap";
+import ReflectionInput from "@/app/app/ReflectionInput";
+import SignOutButton from "@/app/components/SignOutButton";
 
 const quickActions = [
   { label: "New Message", emoji: "💬" },
@@ -44,7 +47,7 @@ const recentActivity = [
 ];
 
 export default async function ParentPortalPage() {
-  const { user, role } = await getPortalSession();
+  const { supabase, user, role } = await getPortalSession();
 
   if (!user || !role) {
     redirect("/login");
@@ -54,17 +57,39 @@ export default async function ParentPortalPage() {
     redirect("/professional-portal");
   }
 
+  const today = new Date();
+  const startDate = new Date(today);
+  startDate.setDate(today.getDate() - 29);
+  const { data: reflectionsData } = await supabase
+    .from("reflections")
+    .select("entry_date, tags, text")
+    .eq("user_id", user.id)
+    .gte("entry_date", startDate.toISOString().slice(0, 10))
+    .lte("entry_date", today.toISOString().slice(0, 10))
+    .order("entry_date", { ascending: true });
+
+  const reflections = (reflectionsData ?? []).map((reflection) => ({
+    entry_date: reflection.entry_date,
+    text: typeof reflection.text === "string" ? reflection.text : "",
+    tags: Array.isArray(reflection.tags)
+      ? reflection.tags.filter((tag): tag is string => typeof tag === "string")
+      : [],
+  }));
+
   return (
     <main className="bg-gray-50 min-h-screen px-4 pb-28 pt-6 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-4xl space-y-5">
-        <header className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
-          <p className="text-slate-gray text-sm">Parent Portal</p>
-          <h1 className="text-navy-blue mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Welcome back
-          </h1>
-          <p className="text-slate-gray mt-3 text-sm sm:text-base">
-            Signed in as <strong>{user.email}</strong>
-          </p>
+        <header className="bg-crisp-white flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
+          <div className="min-w-0">
+            <p className="text-slate-gray text-sm">Parent Portal</p>
+            <h1 className="text-navy-blue mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Welcome back
+            </h1>
+            <p className="text-slate-gray mt-3 break-words text-sm sm:text-base">
+              Signed in as <strong>{user.email}</strong>
+            </p>
+          </div>
+          <SignOutButton />
         </header>
 
         <section className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
@@ -133,6 +158,18 @@ export default async function ParentPortalPage() {
             </ul>
           </section>
         </div>
+
+        <section className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
+          <h2 className="text-navy-blue text-lg font-semibold">
+            Private Self-Reflection
+          </h2>
+          <p className="text-slate-gray mt-1 text-sm">
+            Only you can see these reflections. They are never shared with the
+            court or your co-parent by default.
+          </p>
+          <ReflectionInput />
+          <MoodHeatmap reflections={reflections} />
+        </section>
       </div>
     </main>
   );

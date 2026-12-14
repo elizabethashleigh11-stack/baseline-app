@@ -8,8 +8,11 @@ export default function Home() {
           Baseline
         </h1>
         <p className="mt-3 text-base text-slate-gray sm:text-lg">
-          Co-parenting communication in a mobile-first app powered by Next.js
-          and Supabase.
+          Establish a new normal.
+        </p>
+        <p className="mt-2 max-w-2xl text-sm text-slate-gray sm:text-base">
+          A structured co-parenting workflow for clear communication, shared
+          schedules, and accountable decisions.
         </p>
         <nav className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link
@@ -19,13 +22,12 @@ export default function Home() {
             Sign in
           </Link>
           <Link
-            href="/app"
+            href="/signup"
             className="border-slate-gray text-navy-blue rounded-lg border px-4 py-2 text-center font-medium"
           >
-            Dashboard
+            Create an Account
           </Link>
         </nav>
-        <p className="mt-6 text-sm text-slate-gray">API check: /api/health</p>
       </section>
     </main>
   );
