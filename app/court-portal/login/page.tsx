@@ -51,6 +51,7 @@ export default function CourtPortalLoginPage() {
       }
 
       setStatus({ message: "Access verified. Redirecting…", type: "success" });
+      router.refresh();
       router.push("/court-portal");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";

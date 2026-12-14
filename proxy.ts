@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import type { User } from "@supabase/supabase-js";
 
 const protectionEnabled =
   process.env.SITE_PASSWORD_PROTECTION_ENABLED === "true";
@@ -26,7 +27,7 @@ function timingSafeEqual(a: string, b: string) {
 }
 
 function unauthorized() {
-  return new Response("Authentication required.", {
+  return new NextResponse("Authentication required.", {
     status: 401,
     headers: {
       "WWW-Authenticate": 'Basic realm="Restricted Area", charset="UTF-8"',
@@ -34,77 +35,78 @@ function unauthorized() {
   });
 }
 
-/**
- * Guard for /court-portal/* routes.
- * Allows /court-portal/login through; all other sub-paths require the user to
- * have a valid row in professional_access.
- */
-async function guardCourtPortal(
-  request: NextRequest
-): Promise<NextResponse | Response | null> {
-  const { pathname } = request.nextUrl;
-
-  if (pathname === "/court-portal/login") {
-    return null; // allow through
-  }
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseAnonKey) {
-    return NextResponse.redirect(new URL("/court-portal/login", request.url));
-  }
-
-  const accessToken = request.cookies
-    .getAll()
-    .find((c) => c.name.endsWith("-auth-token"))?.value;
-
-  if (!accessToken) {
-    return NextResponse.redirect(new URL("/court-portal/login", request.url));
-  }
-
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-    global: {
-      headers: { Authorization: "Bearer " + accessToken },
-    },
-    auth: { persistSession: false, detectSessionInUrl: false },
-  });
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.redirect(new URL("/court-portal/login", request.url));
-  }
-
-  const { count } = await supabase
-    .from("professional_access")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`);
-
-  if (!count || count === 0) {
-    return NextResponse.redirect(new URL("/court-portal/login", request.url));
-  }
-
-  return null; // allow through
-}
-
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  let response = NextResponse.next({ request });
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  let supabase: ReturnType<typeof createServerClient> | null = null;
+  let user: User | null = null;
+  const authHeaders: Record<string, string> = {};
+
+  if (supabaseUrl && supabaseAnonKey) {
+    supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
+          });
+
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
+          Object.entries(headers).forEach(([name, value]) => {
+            authHeaders[name] = value;
+            response.headers.set(name, value);
+          });
+        },
+      },
+    });
+
+    ({ data: { user } } = await supabase.auth.getUser());
+  }
+
+  function withAuthCookies(target: NextResponse) {
+    response.cookies.getAll().forEach((cookie) => target.cookies.set(cookie));
+    Object.entries(authHeaders).forEach(([name, value]) => {
+      target.headers.set(name, value);
+    });
+    return target;
+  }
 
   // --- Court portal access guard ---
   if (pathname === "/court-portal" || pathname.startsWith("/court-portal/")) {
-    const guardResponse = await guardCourtPortal(request);
-    if (guardResponse) return guardResponse;
+    if (pathname !== "/court-portal/login") {
+      if (!supabase || !user) {
+        return withAuthCookies(
+          NextResponse.redirect(new URL("/court-portal/login", request.url))
+        );
+      }
+
+      const { count } = await supabase
+        .from("professional_access")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`);
+
+      if (!count || count === 0) {
+        return withAuthCookies(
+          NextResponse.redirect(new URL("/court-portal/login", request.url))
+        );
+      }
+    }
+
     // If no site-wide protection is enabled, let the request through now.
-    if (!protectionEnabled) return NextResponse.next();
+    if (!protectionEnabled) return response;
   }
 
   // --- Site-wide Basic-Auth protection (optional) ---
   if (!protectionEnabled) {
-    return NextResponse.next();
+    return response;
   }
 
   if (!accessUsername || !accessPassword) {
@@ -115,7 +117,7 @@ export async function proxy(request: NextRequest) {
 
   const authHeader = request.headers.get("authorization");
   if (!authHeader?.startsWith("Basic ")) {
-    return unauthorized();
+    return withAuthCookies(unauthorized());
   }
 
   const credentials = authHeader.slice("Basic ".length).trim();
@@ -125,7 +127,7 @@ export async function proxy(request: NextRequest) {
     const separator = decodedCredentials.indexOf(":");
 
     if (separator < 0) {
-      return unauthorized();
+      return withAuthCookies(unauthorized());
     }
 
     const username = decodedCredentials.slice(0, separator);
@@ -135,13 +137,13 @@ export async function proxy(request: NextRequest) {
     const passwordMatches = timingSafeEqual(password, accessPassword);
 
     if (!(usernameMatches && passwordMatches)) {
-      return unauthorized();
+      return withAuthCookies(unauthorized());
     }
   } catch {
-    return unauthorized();
+    return withAuthCookies(unauthorized());
   }
 
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {

@@ -1,4 +1,5 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 let _client: SupabaseClient | null = null;
 
@@ -19,6 +20,6 @@ export function getSupabaseClient(): SupabaseClient {
     );
   }
 
-  _client = createClient(supabaseUrl, supabaseAnonKey);
+  _client = createBrowserClient(supabaseUrl, supabaseAnonKey);
   return _client;
 }
