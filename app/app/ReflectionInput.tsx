@@ -85,7 +85,7 @@ export default function ReflectionInput() {
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           rows={1}
-          className="max-h-56 w-full resize-none bg-transparent text-sm text-navy-blue outline-none"
+          className="max-h-56 w-full resize-none bg-transparent text-base text-navy-blue outline-none sm:text-sm"
           placeholder="Write your reflection..."
         />
       </div>

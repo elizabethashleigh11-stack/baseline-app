@@ -51,7 +51,7 @@ export default function SignUpPage() {
   }
 
   return (
-    <main className="bg-gray-50 flex min-h-screen items-center justify-center px-4 py-8 sm:px-6">
+    <main className="bg-gray-50 flex min-h-screen w-full items-center justify-center px-4 py-8 sm:px-6">
       <section className="bg-crisp-white w-full max-w-md rounded-2xl border border-slate-gray/25 p-6 shadow-sm sm:p-8">
         <h1 className="text-navy-blue text-center text-2xl font-semibold tracking-tight sm:text-3xl">
           Create your Baseline account
@@ -73,7 +73,7 @@ export default function SignUpPage() {
               value={role}
               onChange={(e) => setRole(e.target.value as PortalRole)}
               disabled={signedUp}
-              className="focus:border-navy-blue focus:ring-navy-blue w-full rounded-lg border border-slate-gray/40 px-3 py-2 text-sm outline-none focus:ring-2"
+              className="focus:border-navy-blue focus:ring-navy-blue w-full rounded-lg border border-slate-gray/40 px-3 py-2 text-base outline-none focus:ring-2 sm:text-sm"
             >
               <option value="parent">Parent Portal</option>
               <option value="professional">Professional Portal</option>
@@ -95,7 +95,7 @@ export default function SignUpPage() {
               onChange={(e) => setEmail(e.target.value)}
               disabled={signedUp}
               placeholder="you@example.com"
-              className="focus:border-navy-blue focus:ring-navy-blue w-full rounded-lg border border-slate-gray/40 px-3 py-2 text-sm outline-none focus:ring-2"
+              className="focus:border-navy-blue focus:ring-navy-blue w-full rounded-lg border border-slate-gray/40 px-3 py-2 text-base outline-none focus:ring-2 sm:text-sm"
             />
           </div>
 
@@ -115,7 +115,7 @@ export default function SignUpPage() {
               onChange={(e) => setPassword(e.target.value)}
               disabled={signedUp}
               placeholder="At least 8 characters"
-              className="focus:border-navy-blue focus:ring-navy-blue w-full rounded-lg border border-slate-gray/40 px-3 py-2 text-sm outline-none focus:ring-2"
+              className="focus:border-navy-blue focus:ring-navy-blue w-full rounded-lg border border-slate-gray/40 px-3 py-2 text-base outline-none focus:ring-2 sm:text-sm"
             />
           </div>
 

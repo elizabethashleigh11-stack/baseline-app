@@ -50,8 +50,8 @@ export default async function ProfessionalPortalPage() {
   }
 
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-gray-50 py-6">
-      <div className="mx-auto w-full max-w-6xl min-w-0 space-y-5 px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen w-full overflow-x-hidden bg-gray-50 px-4 py-6 sm:px-6">
+      <div className="mx-auto w-full max-w-4xl min-w-0 space-y-5">
         <header className="bg-crisp-white flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
           <div className="min-w-0">
             <p className="text-slate-gray text-sm">Professional Portal</p>
@@ -66,7 +66,7 @@ export default async function ProfessionalPortalPage() {
         </header>
 
         <section className="space-y-3">
-          <p className="text-slate-gray max-w-prose break-words text-sm [overflow-wrap:anywhere]">
+          <p className="max-w-prose break-words rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 [overflow-wrap:anywhere]">
             Demo caseload metrics are shown below until live professional
             reporting is connected.
           </p>
