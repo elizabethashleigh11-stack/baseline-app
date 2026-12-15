@@ -20,7 +20,7 @@ export default async function ParentMessagesPage() {
   );
 
   return (
-    <main className="min-h-screen bg-slate-gray/5 px-4 pb-12 pt-5 sm:px-6 sm:pt-8">
+    <main className="w-full min-h-screen bg-slate-gray/5 px-4 pb-12 pt-5 sm:px-6 sm:pt-8">
       <div className="mx-auto w-full max-w-3xl space-y-5">
         <header className="rounded-2xl border border-slate-gray/25 bg-crisp-white p-5 shadow-sm sm:p-6">
           <Link

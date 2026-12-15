@@ -96,7 +96,7 @@ export default async function ParentPortalPage() {
   }
 
   return (
-    <main className="bg-gray-50 min-h-screen px-4 pb-28 pt-6 sm:px-6 lg:px-8">
+    <main className="w-full bg-gray-50 min-h-screen px-4 pb-28 pt-6 sm:px-6">
       <div className="mx-auto w-full max-w-4xl space-y-5">
         <header className="bg-crisp-white flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
           <div className="min-w-0">

@@ -91,7 +91,7 @@ export default function CourtPortalLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@lawfirm.com"
-              className="focus:border-navy-blue focus:ring-navy-blue w-full rounded-lg border border-slate-gray/40 px-3 py-2 text-sm outline-none focus:ring-2"
+              className="focus:border-navy-blue focus:ring-navy-blue w-full rounded-lg border border-slate-gray/40 px-3 py-2 text-base outline-none focus:ring-2 sm:text-sm"
             />
           </div>
 
@@ -109,7 +109,7 @@ export default function CourtPortalLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="focus:border-navy-blue focus:ring-navy-blue w-full rounded-lg border border-slate-gray/40 px-3 py-2 text-sm outline-none focus:ring-2"
+              className="focus:border-navy-blue focus:ring-navy-blue w-full rounded-lg border border-slate-gray/40 px-3 py-2 text-base outline-none focus:ring-2 sm:text-sm"
             />
           </div>
 

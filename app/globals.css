@@ -1,14 +1,35 @@
 @import "tailwindcss";
 
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+  }
+}
+
 @theme {
   --color-slate-gray: #708090;
   --color-navy-blue: #1b365d;
   --color-crisp-white: #f8fafc;
 }
 
-html,
-body {
-  min-height: 100%;
+@media (max-width: 768px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 body {

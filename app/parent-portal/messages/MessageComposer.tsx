@@ -246,7 +246,7 @@ export default function MessageComposer({
             rows={5}
             maxLength={5000}
             placeholder="Write a logistical message..."
-            className="w-full resize-y rounded-xl border border-slate-gray/40 bg-crisp-white p-3 text-sm text-navy-blue outline-none transition placeholder:text-slate-gray focus:border-navy-blue focus:ring-2 focus:ring-navy-blue/20"
+            className="w-full resize-y rounded-xl border border-slate-gray/40 bg-crisp-white p-3 text-base text-navy-blue outline-none transition placeholder:text-slate-gray focus:border-navy-blue focus:ring-2 focus:ring-navy-blue/20 sm:text-sm"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-slate-gray">
