@@ -3,7 +3,6 @@ import { getPortalSession } from "@/lib/portal/session";
 import SignOutButton from "@/app/components/SignOutButton";
 
 const caseloadMetrics = [
-  { label: "Active families", value: "12" },
   { label: "Sessions today", value: "4" },
   { label: "Follow-ups due", value: "3" },
 ];
@@ -51,8 +50,8 @@ export default async function ProfessionalPortalPage() {
   }
 
   return (
-    <main className="bg-gray-50 min-h-screen w-full overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl min-w-0 space-y-5">
+    <main className="min-h-screen w-full overflow-x-hidden bg-gray-50 py-6">
+      <div className="mx-auto w-full max-w-6xl min-w-0 space-y-5 px-4 sm:px-6 lg:px-8">
         <header className="bg-crisp-white flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
           <div className="min-w-0">
             <p className="text-slate-gray text-sm">Professional Portal</p>
