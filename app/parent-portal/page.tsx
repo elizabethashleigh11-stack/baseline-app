@@ -3,11 +3,12 @@ import { getPortalSession } from "@/lib/portal/session";
 import MoodHeatmap from "@/app/app/MoodHeatmap";
 import ReflectionInput from "@/app/app/ReflectionInput";
 import SignOutButton from "@/app/components/SignOutButton";
+import Link from "next/link";
 
 const quickActions = [
-  { label: "New Message", emoji: "💬" },
-  { label: "Log Expense", emoji: "🧾" },
-  { label: "Add Event", emoji: "📅" },
+  { label: "New Message", emoji: "💬", href: "/parent-portal/messages" },
+  { label: "Log Expense · Preview", emoji: "🧾", href: null },
+  { label: "Add Event · Coming next", emoji: "📅", href: null },
 ];
 
 const upcomingSchedule = [
@@ -76,6 +77,24 @@ export default async function ParentPortalPage() {
       : [],
   }));
 
+  const { data: privateMetrics, error: metricsError } = await supabase
+    .from("user_reflections")
+    .select("guardrail_categories, tone_score")
+    .eq("user_id", user.id);
+  if (metricsError) throw metricsError;
+
+  const guardrailBreakdown: Record<string, number> = {};
+  for (const reflection of privateMetrics ?? []) {
+    const categories = Array.isArray(reflection.guardrail_categories)
+      ? reflection.guardrail_categories
+      : [];
+    for (const category of categories) {
+      if (typeof category === "string") {
+        guardrailBreakdown[category] = (guardrailBreakdown[category] ?? 0) + 1;
+      }
+    }
+  }
+
   return (
     <main className="bg-gray-50 min-h-screen px-4 pb-28 pt-6 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-4xl space-y-5">
@@ -95,19 +114,31 @@ export default async function ParentPortalPage() {
         <section className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
           <h2 className="text-navy-blue text-lg font-semibold">Quick Actions</h2>
           <p className="text-slate-gray mt-1 text-sm">
-            These shortcuts are planned next and are shown here as a preview.
+            New Message is live. Log Expense and Add Event are previews coming
+            next.
           </p>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {quickActions.map((action) => (
-              <button
-                key={action.label}
-                type="button"
-                disabled
-                className="bg-navy-blue text-crisp-white flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium opacity-60"
-              >
-                <span aria-hidden="true">{action.emoji}</span>
-                {action.label}
-              </button>
+              action.href ? (
+                <Link
+                  key={action.label}
+                  href={action.href}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-navy-blue px-4 py-3 text-sm font-medium text-crisp-white transition hover:bg-navy-blue/90"
+                >
+                  <span aria-hidden="true">{action.emoji}</span>
+                  {action.label}
+                </Link>
+              ) : (
+                <button
+                  key={action.label}
+                  type="button"
+                  disabled
+                  className="flex items-center justify-center gap-2 rounded-xl bg-navy-blue px-4 py-3 text-sm font-medium text-crisp-white opacity-60"
+                >
+                  <span aria-hidden="true">{action.emoji}</span>
+                  {action.label}
+                </button>
+              )
             ))}
           </div>
         </section>
@@ -167,6 +198,34 @@ export default async function ParentPortalPage() {
             Only you can see these reflections. They are never shared with the
             court or your co-parent by default.
           </p>
+          <div className="mt-4 rounded-xl border border-slate-gray/20 p-4">
+            <p className="text-navy-blue text-sm font-semibold">
+              Communication trends · Private to you
+            </p>
+            <p className="text-slate-gray mt-1 text-sm">
+              {privateMetrics?.length ?? 0} flagged draft
+              {(privateMetrics?.length ?? 0) === 1 ? "" : "s"} analyzed
+            </p>
+            {Object.keys(guardrailBreakdown).length > 0 && (
+              <ul className="text-slate-gray mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                {Object.entries(guardrailBreakdown).map(([category, count]) => (
+                  <li key={category}>
+                    {category}: {count}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link
+              href="/parent-portal/communication-trends"
+              className="mt-3 inline-flex rounded-lg bg-navy-blue px-4 py-2.5 text-sm font-semibold text-crisp-white transition hover:bg-navy-blue/90"
+            >
+              Download My Communication Trends
+            </Link>
+            <p className="text-slate-gray mt-2 text-xs">
+              Voluntary export: this private summary is never shared with the
+              court or Professional Portal by default.
+            </p>
+          </div>
           <ReflectionInput />
           <MoodHeatmap reflections={reflections} />
         </section>
