@@ -19,6 +19,9 @@ export default function SignUpPage() {
 
   async function handleSignUp(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     setLoading(true);
     setStatusMessage("Creating account...");
     setStatusType("info");
