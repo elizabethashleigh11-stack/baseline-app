@@ -2,6 +2,18 @@ import { NextResponse } from "next/server";
 import { analyzeDraft } from "@/lib/messages/analyzer";
 import { getPortalSession } from "@/lib/portal/session";
 
+function getErrorMessage(error: unknown): string {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
+    return error.message;
+  }
+  return "Unknown database error.";
+}
+
 export async function GET() {
   try {
     const { supabase, user, role } = await getPortalSession();
@@ -39,7 +51,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    let body: { finalText?: unknown };
+    let body: { finalText?: unknown; wasFlagged?: unknown };
     try {
       body = (await request.json()) as { finalText?: unknown };
     } catch {
@@ -48,7 +60,8 @@ export async function POST(request: Request) {
     if (
       typeof body.finalText !== "string" ||
       !body.finalText.trim() ||
-      body.finalText.length > 5000
+      body.finalText.length > 5000 ||
+      (body.wasFlagged !== undefined && typeof body.wasFlagged !== "boolean")
     ) {
       return NextResponse.json(
         { error: "Message must contain 1 to 5,000 characters." },
@@ -73,14 +86,27 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: connection, error: connectionError } = await supabase
-      .from("connections")
-      .select("id, parent_a, parent_b")
-      .eq("status", "active")
-      .or(`parent_a.eq.${user.id},parent_b.eq.${user.id}`)
-      .limit(1)
-      .maybeSingle();
-    if (connectionError) throw connectionError;
+    let connection: {
+      id: string;
+      parent_a: string;
+      parent_b: string;
+    } | null = null;
+    try {
+      const { data, error } = await supabase
+        .from("connections")
+        .select("id, parent_a, parent_b")
+        .eq("status", "active")
+        .or(`parent_a.eq.${user.id},parent_b.eq.${user.id}`)
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      connection = data;
+    } catch (error) {
+      console.error(
+        "Active connection lookup failed; saving message in solo mode:",
+        error
+      );
+    }
 
     const receiverId = connection
       ? connection.parent_a === user.id
@@ -98,7 +124,8 @@ export async function POST(request: Request) {
         receiver_id: receiverId,
         original_text: null,
         final_text: finalText,
-        ai_flagged: false,
+        ai_flagged: body.wasFlagged === true,
+        ai_flag_reason: null,
         status: "sent",
         sent_at: sentAt.toISOString(),
         sla_due_at: slaDueAt.toISOString(),
@@ -112,8 +139,7 @@ export async function POST(request: Request) {
     console.error("Messages POST error:", error);
     return NextResponse.json(
       {
-        error:
-          "We couldn't save the approved message. Please try again; no message was sent.",
+        error: `Unable to save the approved message: ${getErrorMessage(error)}`,
       },
       { status: 500 }
     );
