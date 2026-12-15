@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type MessageAnalysis = {
   flagged: boolean;
@@ -81,6 +82,7 @@ export default function MessageComposer({
 }: {
   initialMessages: MessageRecord[];
 }) {
+  const router = useRouter();
   const [draft, setDraft] = useState("");
   const [analysis, setAnalysis] = useState<MessageAnalysis | null>(null);
   const [originalDraft, setOriginalDraft] = useState("");
@@ -128,11 +130,11 @@ export default function MessageComposer({
     }
   }
 
-  async function sendMessage(finalText: string) {
+  async function sendMessage(finalText: string, wasFlagged = false) {
     const response = await fetch("/api/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ finalText }),
+      body: JSON.stringify({ finalText, wasFlagged }),
     });
     const payload = (await response.json()) as
       | { message: MessageRecord }
@@ -142,12 +144,20 @@ export default function MessageComposer({
         setOriginalDraft(finalText);
         setAnalysis(payload.analysis);
       }
-      throw new Error("error" in payload ? payload.error : "Unable to send.");
+      throw new Error(
+        "error" in payload && payload.error
+          ? payload.error
+          : `Unable to save the approved message (HTTP ${response.status}).`
+      );
     }
-    setMessages((current) => [payload.message, ...current]);
+    setMessages((current) => [
+      payload.message,
+      ...current.filter((message) => message.id !== payload.message.id),
+    ]);
     setDraft("");
     setAnalysis(null);
     setOriginalDraft("");
+    router.refresh();
   }
 
   async function acceptRewrite() {
@@ -155,7 +165,7 @@ export default function MessageComposer({
     setBusy(true);
     setErrorMessage("");
     try {
-      await sendMessage(analysis.suggestedRewrite);
+      await sendMessage(analysis.suggestedRewrite, true);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Unable to send this rewrite."
@@ -261,7 +271,7 @@ export default function MessageComposer({
             </button>
           </div>
         </form>
-        {errorMessage && (
+        {errorMessage && !analysis?.flagged && (
           <p role="alert" className="mt-3 text-sm font-medium text-red-700">
             {errorMessage}
           </p>
@@ -366,6 +376,15 @@ export default function MessageComposer({
             </div>
 
             <div className="mt-5 grid gap-2 sm:grid-cols-3">
+              {errorMessage && (
+                <p
+                  role="alert"
+                  aria-live="assertive"
+                  className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 sm:col-span-3"
+                >
+                  {errorMessage}
+                </p>
+              )}
               <button
                 type="button"
                 disabled={busy}
