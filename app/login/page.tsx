@@ -23,6 +23,9 @@ export default function LoginPage() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     setStatusMessage("Signing in...");
     setStatusType("info");
     setLoading(true);

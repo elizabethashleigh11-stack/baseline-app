@@ -50,7 +50,7 @@ export default async function ProfessionalPortalPage() {
   }
 
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-gray-50 px-4 py-6 sm:px-6">
+    <main className="safe-area-top min-h-screen w-full overflow-x-clip bg-gray-50 px-4 py-6 pt-6 sm:px-6 sm:pt-8">
       <div className="mx-auto w-full max-w-4xl min-w-0 space-y-5">
         <header className="bg-crisp-white flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
           <div className="min-w-0">
