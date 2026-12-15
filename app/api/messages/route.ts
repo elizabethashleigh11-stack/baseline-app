@@ -99,7 +99,6 @@ export async function POST(request: Request) {
         original_text: null,
         final_text: finalText,
         ai_flagged: false,
-        ai_flag_reason: null,
         status: "sent",
         sent_at: sentAt.toISOString(),
         sla_due_at: slaDueAt.toISOString(),
@@ -112,7 +111,10 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Messages POST error:", error);
     return NextResponse.json(
-      { error: "Unable to send this message right now." },
+      {
+        error:
+          "We couldn't save the approved message. Please try again; no message was sent.",
+      },
       { status: 500 }
     );
   }

@@ -32,18 +32,18 @@ export async function POST(request: Request) {
 
     const analysis = await analyzeDraft(body.draft);
     if (analysis.flagged) {
-      const flagBreakdown = Object.fromEntries(
-        analysis.flags.map((flag) => [flag, 1])
-      );
-      const { error } = await supabase.from("user_reflections").insert({
-        user_id: user.id,
-        analysis_date: new Date().toISOString().slice(0, 10),
-        flag_count: analysis.flags.length,
-        flag_breakdown: flagBreakdown,
-        guardrail_categories: analysis.flags,
-        tone_score: analysis.toneScore,
-      });
-      if (error) throw error;
+      try {
+        const { error } = await supabase.from("user_reflections").insert({
+          user_id: user.id,
+          guardrail_categories: analysis.flags,
+          tone_score: analysis.toneScore,
+        });
+        if (error) {
+          console.error("Unable to record private message analysis:", error);
+        }
+      } catch (error) {
+        console.error("Unable to record private message analysis:", error);
+      }
     }
 
     return NextResponse.json({
