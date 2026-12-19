@@ -29,8 +29,10 @@ Mobile-first baseline app scaffold using **Next.js App Router + Supabase** in a 
 
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key-here
    ```
+
+   Legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` keys are also supported.
 
 4. Run the SQL migrations in Supabase SQL Editor, in this order:
 
@@ -41,6 +43,10 @@ Mobile-first baseline app scaffold using **Next.js App Router + Supabase** in a 
    supabase/migrations/0003_privacy_security_monetization.sql
    supabase/migrations/0004_user_reflections_rls.sql
    supabase/migrations/0005_user_role_metadata.sql
+   supabase/migrations/0006_messages_hard_stop.sql
+   supabase/migrations/0007_message_analysis_metrics.sql
+   supabase/migrations/0008_align_message_reflection_access.sql
+   supabase/migrations/0009_no_chat_expense_ledger.sql
    ```
 
    This creates:
@@ -48,6 +54,7 @@ Mobile-first baseline app scaffold using **Next.js App Router + Supabase** in a 
    - `connections`
    - `messages`
    - `reflections`
+   - Structured `expenses` and the private `receipts` storage bucket
    - RLS policies and helper functions
 
 5. Start development:
@@ -63,11 +70,12 @@ Mobile-first baseline app scaffold using **Next.js App Router + Supabase** in a 
 - `/app` Protected app page
 - `/api/health` Example backend API route (same Next.js project)
 - `/api/reflections` Authenticated reflection autosave route
+- `/parent-portal/expenses` No-Chat Expense Ledger
 
 ## Deploy to Vercel
 
 1. Import this repository into Vercel.
-2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel project env vars.
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and either `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (recommended) or the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel project env vars.
 3. Deploy.
 
 ## Temporary password protection

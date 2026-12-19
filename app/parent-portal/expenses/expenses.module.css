@@ -1,0 +1,60 @@
+.page {
+  print-color-adjust: exact;
+}
+
+.noPrint {
+  display: block;
+}
+
+.printWhite {
+  background: #fff !important;
+}
+
+.printTitle {
+  display: none;
+}
+
+.expenseRow {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  border-color: #cbd5e1 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  .page {
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #1b365d !important;
+  }
+
+  .noPrint {
+    display: none !important;
+  }
+
+  .printWhite {
+    background: #fff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  .printTitle {
+    display: block;
+    margin-bottom: 12px;
+    color: #1b365d;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .expenseRow {
+    margin-bottom: 10px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
