@@ -7,44 +7,7 @@ import Link from "next/link";
 
 const quickActions = [
   { label: "New Message", emoji: "💬", href: "/parent-portal/messages" },
-  { label: "Log Expense · Preview", emoji: "🧾", href: null },
-  { label: "Add Event · Coming next", emoji: "📅", href: null },
-];
-
-const upcomingSchedule = [
-  {
-    title: "School Drop-Off",
-    time: "Today · 7:30 AM",
-    detail: "Riverside Elementary",
-  },
-  {
-    title: "Pediatric Checkup",
-    time: "Tomorrow · 10:15 AM",
-    detail: "Northside Clinic",
-  },
-  {
-    title: "Soccer Practice",
-    time: "Tomorrow · 5:30 PM",
-    detail: "Community Field",
-  },
-];
-
-const recentActivity = [
-  {
-    title: "2 unread messages",
-    detail: "Alex sent updates about pickup timing.",
-    when: "5m ago",
-  },
-  {
-    title: "Expense pending review",
-    detail: "New receipt added for school supplies.",
-    when: "1h ago",
-  },
-  {
-    title: "Reminder",
-    detail: "Confirm weekend schedule by tonight.",
-    when: "3h ago",
-  },
+  { label: "Log Expense", emoji: "🧾", href: "/parent-portal/expenses" },
 ];
 
 export default async function ParentPortalPage() {
@@ -113,32 +76,16 @@ export default async function ParentPortalPage() {
 
         <section className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
           <h2 className="text-navy-blue text-lg font-semibold">Quick Actions</h2>
-          <p className="text-slate-gray mt-1 text-sm">
-            New Message is live. Log Expense and Add Event are previews coming
-            next.
-          </p>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {quickActions.map((action) => (
-              action.href ? (
-                <Link
-                  key={action.label}
-                  href={action.href}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-navy-blue px-4 py-3 text-sm font-medium text-crisp-white transition hover:bg-navy-blue/90"
-                >
-                  <span aria-hidden="true">{action.emoji}</span>
-                  {action.label}
-                </Link>
-              ) : (
-                <button
-                  key={action.label}
-                  type="button"
-                  disabled
-                  className="flex items-center justify-center gap-2 rounded-xl bg-navy-blue px-4 py-3 text-sm font-medium text-crisp-white opacity-60"
-                >
-                  <span aria-hidden="true">{action.emoji}</span>
-                  {action.label}
-                </button>
-              )
+              <Link
+                key={action.label}
+                href={action.href}
+                className="flex items-center justify-center gap-2 rounded-xl bg-navy-blue px-4 py-3 text-sm font-medium text-crisp-white transition hover:bg-navy-blue/90"
+              >
+                <span aria-hidden="true">{action.emoji}</span>
+                {action.label}
+              </Link>
             ))}
           </div>
         </section>
@@ -148,45 +95,16 @@ export default async function ParentPortalPage() {
             <h2 className="text-navy-blue text-lg font-semibold">
               Upcoming Schedule
             </h2>
-            <p className="text-slate-gray mt-1 text-sm">Next 48 hours</p>
-            <ul className="mt-4 space-y-3">
-              {upcomingSchedule.map((item) => (
-                <li
-                  key={item.title}
-                  className="rounded-xl border border-slate-gray/20 p-3"
-                >
-                  <p className="text-navy-blue text-sm font-semibold">
-                    {item.title}
-                  </p>
-                  <p className="text-slate-gray mt-1 text-sm">{item.time}</p>
-                  <p className="text-slate-gray text-sm">{item.detail}</p>
-                </li>
-              ))}
-            </ul>
+            <p className="text-slate-gray mt-3 text-sm">
+              No upcoming events are listed.
+            </p>
           </section>
 
           <section className="bg-crisp-white rounded-2xl border border-slate-gray/25 p-5 shadow-sm sm:p-6">
             <h2 className="text-navy-blue text-lg font-semibold">
               Recent Activity
             </h2>
-            <ul className="mt-4 space-y-3">
-              {recentActivity.map((item) => (
-                <li
-                  key={item.title}
-                  className="flex items-start justify-between gap-4 rounded-xl border border-slate-gray/20 p-3"
-                >
-                  <div>
-                    <p className="text-navy-blue text-sm font-semibold">
-                      {item.title}
-                    </p>
-                    <p className="text-slate-gray mt-1 text-sm">{item.detail}</p>
-                  </div>
-                  <span className="text-slate-gray shrink-0 text-xs">
-                    {item.when}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <p className="text-slate-gray mt-3 text-sm">No recent activity.</p>
           </section>
         </div>
 
