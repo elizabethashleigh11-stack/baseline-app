@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { analyzeDraft } from "@/lib/messages/analyzer";
+import { getRequestedApprovedMessages } from "@/lib/messages/recent";
 import { getPortalSession } from "@/lib/portal/session";
 
 export async function POST(request: Request) {
@@ -12,9 +13,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    let body: { draft?: unknown };
+    let body: { draft?: unknown; recentMessages?: unknown };
     try {
-      body = (await request.json()) as { draft?: unknown };
+      const parsed: unknown = await request.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+      }
+      body = parsed as { draft?: unknown; recentMessages?: unknown };
     } catch {
       return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
     }
@@ -30,7 +35,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const analysis = await analyzeDraft(body.draft);
+    let recentMessages: string[] = [];
+    if (body.recentMessages !== undefined) {
+      const requestedMessages = await getRequestedApprovedMessages(
+        supabase,
+        user.id,
+        body.recentMessages
+      );
+      if (!requestedMessages) {
+        return NextResponse.json(
+          {
+            error:
+              "Recent messages must contain at most five approved messages from your recent history.",
+          },
+          { status: 400 }
+        );
+      }
+      recentMessages = requestedMessages;
+    }
+
+    const analysis = await analyzeDraft(body.draft, recentMessages);
     if (analysis.flagged) {
       try {
         const { error } = await supabase.from("user_reflections").insert({
@@ -49,6 +73,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       flagged: analysis.flagged,
       flags: analysis.flags,
+      isIndirectQuestion: analysis.isIndirectQuestion,
       note: analysis.note,
       suggestedRewrite: analysis.suggestedRewrite,
     });

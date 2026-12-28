@@ -12,7 +12,8 @@ export default async function ParentMessagesPage() {
     .from("messages")
     .select("id, final_text, sent_at, sla_due_at, acknowledged_at")
     .eq("sender_id", user.id)
-    .order("sent_at", { ascending: false });
+    .order("sent_at", { ascending: false })
+    .order("id", { ascending: false });
   if (error) throw error;
 
   const messages = (data ?? []).filter(
@@ -20,7 +21,7 @@ export default async function ParentMessagesPage() {
   );
 
   return (
-    <main className="safe-area-top w-full min-h-screen bg-slate-gray/5 px-4 pb-12 pt-6 sm:px-6 sm:pt-8">
+    <main className="safe-area-top w-full min-h-screen bg-gray-50 px-4 pb-24 pt-6 sm:px-6 sm:pt-8">
       <div className="mx-auto w-full max-w-3xl space-y-5">
         <header className="rounded-2xl border border-slate-gray/25 bg-crisp-white p-5 shadow-sm sm:p-6">
           <Link
