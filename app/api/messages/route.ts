@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { analyzeDraft } from "@/lib/messages/analyzer";
+import { getRecentApprovedMessages } from "@/lib/messages/recent";
 import { getPortalSession } from "@/lib/portal/session";
 
 function getErrorMessage(error: unknown): string {
@@ -70,7 +71,10 @@ export async function POST(request: Request) {
     }
 
     const finalText = body.finalText.trim();
-    const analysis = await analyzeDraft(finalText);
+    const recentMessages = process.env.OPENAI_API_KEY
+      ? await getRecentApprovedMessages(supabase, user.id)
+      : [];
+    const analysis = await analyzeDraft(finalText, recentMessages);
     if (analysis.flagged) {
       return NextResponse.json(
         {
@@ -78,6 +82,7 @@ export async function POST(request: Request) {
           analysis: {
             flagged: analysis.flagged,
             flags: analysis.flags,
+            isIndirectQuestion: analysis.isIndirectQuestion,
             note: analysis.note,
             suggestedRewrite: analysis.suggestedRewrite,
           },

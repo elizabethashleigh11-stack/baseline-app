@@ -72,6 +72,14 @@ Mobile-first baseline app scaffold using **Next.js App Router + Supabase** in a 
 - `/api/reflections` Authenticated reflection autosave route
 - `/parent-portal/expenses` No-Chat Expense Ledger
 
+## Communication Coach
+
+The coach uses deterministic guardrails when `OPENAI_API_KEY` is unset or the
+model request fails. When configured, OpenAI receives the current draft and up
+to five verified, previously sent `final_text` messages as read-only context;
+raw drafts are never stored as message history. Suggested rewrites are
+re-analyzed before sending.
+
 ## Deploy to Vercel
 
 1. Import this repository into Vercel.

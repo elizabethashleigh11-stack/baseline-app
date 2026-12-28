@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 type MessageAnalysis = {
   flagged: boolean;
   flags: string[];
+  isIndirectQuestion: boolean;
   note: string;
   suggestedRewrite: string;
 };
@@ -22,6 +23,7 @@ const flaggedDemo =
   "You're literally always late. Just tell me when you are actually showing up today.";
 const logisticalDemo =
   "What time should we plan for soccer pickup on Thursday?";
+const indirectDemo = "Talk her out of going? Doesn't she play on the team?";
 const privacyNote =
   "Communication must remain strictly logistical. Emotional or subjective framing has been removed to protect your court record.";
 
@@ -104,7 +106,16 @@ export default function MessageComposer({
       const response = await fetch("/api/messages/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ draft }),
+        body: JSON.stringify({
+          draft,
+          recentMessages: messages
+            .map((message) => message.final_text)
+            .filter(
+              (text): text is string =>
+                typeof text === "string" && !!text.trim()
+            )
+            .slice(0, 5),
+        }),
       });
       const payload = (await response.json()) as
         | MessageAnalysis
@@ -213,7 +224,7 @@ export default function MessageComposer({
         <p className="mt-1 text-sm text-slate-gray">
           Try a sample or write a concise, child-focused message.
         </p>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <div className="mt-4 grid gap-2 sm:grid-cols-3">
           <button
             type="button"
             onClick={() => {
@@ -233,6 +244,16 @@ export default function MessageComposer({
             className="rounded-xl border border-slate-gray/40 px-3 py-2 text-left text-sm font-medium text-navy-blue transition hover:bg-slate-gray/10"
           >
             Try logistical draft
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDraft(indirectDemo);
+              setErrorMessage("");
+            }}
+            className="rounded-xl border border-slate-gray/40 px-3 py-2 text-left text-sm font-medium text-navy-blue transition hover:bg-slate-gray/10"
+          >
+            Try passive-aggressive draft
           </button>
         </div>
         <form
@@ -321,14 +342,14 @@ export default function MessageComposer({
 
       {analysis?.flagged && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy-blue/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-navy-blue/50 p-4 backdrop-blur-sm"
           role="presentation"
         >
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="coach-title"
-            className="my-auto w-full max-w-xl rounded-2xl bg-crisp-white p-5 shadow-2xl sm:p-7"
+            className="my-4 w-full max-w-xl rounded-2xl bg-crisp-white p-5 pb-24 shadow-2xl sm:p-7 sm:pb-24"
           >
             <h2 id="coach-title" className="text-2xl font-bold text-navy-blue">
               Baseline Coach
@@ -365,6 +386,13 @@ export default function MessageComposer({
             <p className="mt-4 rounded-xl bg-slate-gray/10 p-3 text-sm leading-relaxed text-slate-gray">
               {privacyNote}
             </p>
+
+            {analysis.isIndirectQuestion && (
+              <p className="mt-4 rounded-xl border border-slate-gray/25 p-3 text-sm leading-relaxed text-navy-blue">
+                {analysis.note} Before sending, confirm: Do you need specific
+                logistical information? If so, use the direct rewrite below.
+              </p>
+            )}
 
             <div className="mt-4 rounded-xl border-2 border-navy-blue/20 bg-crisp-white p-4">
               <h3 className="text-sm font-semibold text-navy-blue">
